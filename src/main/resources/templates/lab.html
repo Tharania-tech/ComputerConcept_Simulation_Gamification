@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title th:text="${lab != null ? lab.title + ' – Computing Lab' : 'Lab Not Found'}">Lab</title>
+<link rel="stylesheet" th:href="@{/css/main.css}"/>
+<link rel="stylesheet" th:href="@{/css/lab.css}"/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playfair+Display:wght@700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+</head>
+<body class="lab-page"
+      th:attr="data-slug=${lab != null ? lab.slug : ''}, data-color=${lab != null ? lab.color : '#EB7A15'}, data-id=${lab != null ? lab.id : '1'}, data-bg=${lab != null ? lab.bgTop : '#FCF5E1'}, data-icon=${lab != null ? lab.icon : '💻'}">
+
+<div th:if="${lab == null}" class="lab-missing-box">
+  <h2>Lab not found</h2>
+  <p>Pick any of the 48 drag-and-drop Computing Labs from the home dashboard.</p>
+  <a th:href="@{/}" class="back-btn">← Back to Labs</a>
+</div>
+
+<div th:if="${lab != null}">
+  <div class="lab-bg-gradient" th:style="'--lab-color:' + ${lab.color} + '; --lab-top:' + ${lab.bgTop}"></div>
+  <div class="particles-wrap" id="particles"></div>
+
+  <!-- Navigation -->
+  <nav class="lab-nav">
+    <a th:href="@{/}" class="back-btn">&#8592; All 48 Labs</a>
+    <div class="lab-nav-title" th:text="'Lab ' + ${lab.id} + ' of 48'">Lab 1 of 48</div>
+    <div class="lab-nav-score">&#11088; Score: <span id="score">0</span></div>
+  </nav>
+
+  <!-- Lab Header -->
+  <header class="lab-header">
+    <div class="lab-num-badge" th:style="'background:' + ${lab.color}" th:text="'LAB #' + ${lab.id}">LAB #1</div>
+    <h1 class="lab-title" th:text="${lab.title}">Lab Title</h1>
+    <p class="lab-desc" th:text="${lab.description}">Description</p>
+  </header>
+
+  <!-- AI Friends factory-style activity stage (shared by all 48 labs) -->
+  <section class="factory-stage" aria-label="Interactive learning factory">
+    <div class="factory-sky">
+      <div class="factory-cloud cloud-one"></div><div class="factory-cloud cloud-two"></div>
+      <div class="factory-task">
+        <span class="task-kicker">LET'S DO A TASK!</span>
+        <p th:text="${lab.description}">Complete the activity by following the instruction.</p>
+      </div>
+      <div class="factory-station scanner-station">
+        <div class="station-label">DATA SCANNER</div>
+        <div class="scanner-machine">
+          <div class="scanner-screen"><span class="scan-icon" th:text="${lab.icon}">💻</span><span class="scan-line"></span></div>
+          <div class="scanner-lights"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="factory-station studio-station">
+        <div class="station-label">CREATIVE STUDIO</div>
+        <div class="studio-machine">
+          <div class="studio-canvas"><span th:text="${lab.icon}">🎨</span></div>
+          <div class="paint-palette"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="conveyor-belt">
+        <div class="belt-top"><span class="belt-item item-a" th:text="${lab.icon}">💡</span><span class="belt-item item-b">⭐</span><span class="belt-item item-c">🧩</span></div>
+        <div class="belt-front"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="factory-start" id="sceneOverlay">
+        <button type="button" class="factory-start-btn" onclick="startGame()">▶ START ACTIVITY</button>
+      </div>
+    </div>
+    <div class="factory-caption">
+      <span th:text="'LAB ' + ${lab.id} + ' • ' + ${lab.title}">LAB • Activity</span>
+      <span>AI FRIENDS LEARNING FACTORY</span>
+    </div>
+  </section>
+
+  <!-- Existing interactive rounds and controls are retained for all exercises -->
+  <section class="game-area factory-game-area" id="gameArea" style="display:none">
+    <div class="game-container" id="gameContainer"></div>
+    <div class="game-controls">
+      <button type="button" class="btn-restart" onclick="restartGame()">↻ Restart</button>
+      <button type="button" class="btn-hint" onclick="showHint()">💡 Hint</button>
+      <button type="button" class="btn-next" id="nextBtn" style="display:none" onclick="goNext()">Next Lab →</button>
+    </div>
+    <div class="hint-box" id="hintBox" style="display:none"></div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">0%</span>
+    </div>
+  </section>
+
+  <!-- Knowledge Panel -->
+  <section class="knowledge-panel" id="knowledgePanel">
+    <h2>&#128216; What You'll Learn</h2>
+    <div class="knowledge-cards" id="knowledgeCards"></div>
+  </section>
+
+  <!-- Achievement Toast -->
+  <div class="achievement-toast" id="achievementToast">
+    <span class="toast-icon">&#127942;</span>
+    <span class="toast-msg" id="toastMsg">Great job!</span>
+  </div>
+</div>
+
+<script th:if="${lab != null}" th:src="@{/js/main.js}"></script>
+<script th:if="${lab != null}" th:src="@{/js/lab-data.js}"></script>
+<script th:if="${lab != null}" th:src="@{/js/lab-engine.js}"></script>
+<script th:if="${lab != null}">
+  window.addEventListener('DOMContentLoaded', function() {
+    var b = document.body.dataset;
+    initLab(b.slug, b.id, b.color);
+  });
+</script>
+</body>
+</html>
